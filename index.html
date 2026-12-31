@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zimba</title>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f1f2f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1312" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Zimba">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style id="huelle">
+:root{color-scheme:light dark}body{margin:0;min-height:100svh;display:grid;place-items:center;background:#eff0ee;color:#1c2321;font:17px/1.45 -apple-system,system-ui,sans-serif}
+.tor{width:min(340px,calc(100vw - 48px));text-align:center}.tor img{width:96px;height:96px;border-radius:26px;display:block;margin:0 auto 20px}.tor.laedt img{animation:puls 1.6s ease-in-out infinite}@keyframes puls{50%{transform:scale(.94);opacity:.75}}
+.tor h1{font-size:24px;margin:0 0 6px}.tor p{margin:0 0 20px;color:#59625e}.tor input{box-sizing:border-box;width:100%;height:54px;border:0;border-radius:27px;padding:0 22px;font:inherit;background:#fff;color:inherit}.tor button{width:100%;height:54px;margin-top:10px;border:0;border-radius:27px;background:#1f2826;color:#fff;font:600 17px -apple-system,system-ui,sans-serif}
+@media(prefers-color-scheme:dark){body{background:#0f1312;color:#eef2f0}.tor p{color:#a0aba7}.tor input{background:#1a201e}.tor button{background:#eef2f0;color:#151a18}}@media(prefers-reduced-motion:reduce){.tor img{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="tor laedt" id="tor"><img src="icon-180.png" alt=""><h1>Zimba</h1><p role="status">Wird geöffnet</p></div>
+<script>
+(async () => {
+  const tor = document.getElementById('tor'), sagen = t => { tor.querySelector('p').textContent = t; }, lesen = s => (/#k=([\w-]{43})/.exec(s) || /^([\w-]{43})$/.exec(s.trim()) || [])[1];
+  let gemerkt = null; try { gemerkt = localStorage.getItem('zimba-schluessel'); } catch (e) {}
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  const oeffne = async k => {
+    const roh = Uint8Array.from(atob(k.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)), paket = new Uint8Array(await (await fetch('zimba.bin')).arrayBuffer());
+    const s = await crypto.subtle.importKey('raw', roh, 'AES-GCM', false, ['decrypt']), klar = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: paket.slice(0, 12) }, s, paket.slice(12));
+    const t = JSON.parse(await new Response(new Blob([klar]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+    try { localStorage.setItem('zimba-schluessel', k); } catch (e) {} if (lesen(location.hash) !== k) history.replaceState(null, '', location.pathname + '#k=' + k); // bleibt in der Adresse, damit „Zum Home-Bildschirm“ sie mitnimmt
+    window.ZIMBA_PRIVAT = true; const c = document.createElement('style'); c.textContent = t.css; document.getElementById('huelle').remove(); document.head.append(c); document.body.innerHTML = t.html; const j = document.createElement('script'); j.textContent = t.js; document.body.append(j);
+  };
+  const frage = text => {
+    tor.classList.remove('laedt'); sagen(text); if (tor.querySelector('form')) return; const f = document.createElement('form'); f.innerHTML = '<input aria-label="Persönlicher Link" placeholder="Persönlichen Link einfügen" autocomplete="off" autocapitalize="off" spellcheck="false"><button>Öffnen</button>'; tor.append(f);
+    f.onsubmit = e => { e.preventDefault(); const k = lesen(f.firstChild.value); if (!k) return sagen('Das ist nicht der persönliche Link.'); versuche([k]); };
+  };
+  const versuche = async l => { for (const k of l) try { await oeffne(k); return; } catch (e) { if (e instanceof TypeError) return frage('Keine Verbindung. Bitte später noch einmal öffnen.'); } frage(l.length ? 'Dieser Link passt nicht mehr.' : 'Diese App ist privat.'); };
+  versuche([...new Set([lesen(location.hash), gemerkt].filter(Boolean))]);
+})();
+</script>
+</body>
+</html>
