@@ -28,12 +28,24 @@
   const tor = document.getElementById('tor'), sagen = t => { tor.querySelector('p').textContent = t; }, lesen = s => (/#k=([\w-]{43})/.exec(s) || /^([\w-]{43})$/.exec(s.trim()) || [])[1];
   let gemerkt = null; try { gemerkt = localStorage.getItem('zimba-schluessel'); } catch (e) {}
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  // Neue Fassung: beim Öffnen, bei jeder Rückkehr in die App und alle 30 Minuten nachsehen. Übernommen wird sie sofort, solange niemand etwas antippt, sonst bei der nächsten Rückkehr
+  let stand = '', beruehrt = false, bereit = false, zuletzt = 0; const kennung = p => p.slice(0, 12).join('-') + '-' + p.length;
+  const laden = () => { try { const v = document.querySelector('#tabs [aria-current]'); if (v) sessionStorage.setItem('zimba-ansicht', v.dataset.v); } catch (e) {} location.reload(); };
+  const sieh = async () => {
+    if (!stand || document.hidden || Date.now() - zuletzt < 6e4) return; zuletzt = Date.now();
+    try {
+      const r = await fetch('zimba.bin?frisch', { cache: 'no-cache' }); if (!r.ok) return; const n = kennung(new Uint8Array(await r.arrayBuffer())); if (n === stand) return;
+      if (sessionStorage.getItem('zimba-neu') === n) return; sessionStorage.setItem('zimba-neu', n); // jede Fassung nur einmal, sonst könnte die Seite im Kreis laden
+      await fetch('./?frisch', { cache: 'no-cache' }); if (beruehrt) bereit = true; else laden();
+    } catch (e) {}
+  };
+  addEventListener('pointerdown', () => { beruehrt = true; }, true); document.addEventListener('visibilitychange', () => { if (document.hidden) return; beruehrt = false; if (bereit) laden(); else sieh(); }); setInterval(sieh, 18e5);
   const oeffne = async k => {
     const roh = Uint8Array.from(atob(k.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)), paket = new Uint8Array(await (await fetch('zimba.bin')).arrayBuffer());
     const s = await crypto.subtle.importKey('raw', roh, 'AES-GCM', false, ['decrypt']), klar = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: paket.slice(0, 12) }, s, paket.slice(12));
     const t = JSON.parse(await new Response(new Blob([klar]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
     try { localStorage.setItem('zimba-schluessel', k); } catch (e) {} if (lesen(location.hash) !== k) history.replaceState(null, '', location.pathname + '#k=' + k); // bleibt in der Adresse, damit „Zum Home-Bildschirm“ sie mitnimmt
-    window.ZIMBA_PRIVAT = true; const c = document.createElement('style'); c.textContent = t.css; document.getElementById('huelle').remove(); document.head.append(c); document.body.innerHTML = t.html; const j = document.createElement('script'); j.textContent = t.js; document.body.append(j);
+    window.ZIMBA_PRIVAT = true; window.ZIMBA_STAND = t.stand; const c = document.createElement('style'); c.textContent = t.css; document.getElementById('huelle').remove(); document.head.append(c); document.body.innerHTML = t.html; const j = document.createElement('script'); j.textContent = t.js; document.body.append(j); stand = kennung(paket); sieh();
   };
   const frage = text => {
     tor.classList.remove('laedt'); sagen(text); if (tor.querySelector('form')) return; const f = document.createElement('form'); f.innerHTML = '<input aria-label="Persönlicher Link" placeholder="Persönlichen Link einfügen" autocomplete="off" autocapitalize="off" spellcheck="false"><button>Öffnen</button>'; tor.append(f);
