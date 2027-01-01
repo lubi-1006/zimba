@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="Zimba">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<script>try{const m=JSON.parse(localStorage.getItem('zimba-licht')),t=Date.now()/1000;if(matchMedia('(prefers-color-scheme:dark)').matches||m&&(t<m.bis?m.a:t<m.bis+3e4&&!m.a)){document.documentElement.dataset.licht='dunkel';document.querySelector('meta[name=theme-color]').content='#3a3149'}}catch(e){}</script>
+<script>try{const m=JSON.parse(localStorage.getItem('zimba-licht')),t=Date.now()/1000;if(m?t<m.bis?m.a:t<m.bis+3e4&&!m.a:matchMedia('(prefers-color-scheme:dark)').matches){document.documentElement.dataset.licht='dunkel';document.querySelector('meta[name=theme-color]').content='#3a3149'}}catch(e){}</script>
 <style id="huelle">
 :root{color-scheme:light;background:linear-gradient(#ffedc9,#e6f1fa 330px,#dcebf7 760px) #ffedc9;min-height:100%}body{margin:0;min-height:100svh;display:grid;place-items:center;color:#15202b;font:17px/1.45 -apple-system,system-ui,sans-serif}
 .tor{width:min(340px,calc(100vw - 48px));text-align:center}.tor img{width:96px;height:96px;border-radius:26px;display:block;margin:0 auto 20px}.tor.laedt img{animation:puls 1.6s ease-in-out infinite}@keyframes puls{50%{transform:scale(.94);opacity:.75}}
