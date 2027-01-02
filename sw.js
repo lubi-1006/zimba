@@ -1,6 +1,6 @@
 // Offline: Hülle und Paket kommen sofort aus dem Speicher und werden im Hintergrund erneuert (gilt ab dem nächsten Öffnen).
 // Mit ?frisch fragt die Hülle direkt im Netz nach und legt die Antwort gleich in den Speicher. Ersetzt dieses Skript ein älteres, lädt es die offene App einmal neu.
-const V = 'zimba-privat-2', D = ['./', 'zimba.bin', 'icon-180.png', 'icon-192.png'];
+const V = 'zimba-privat-3', D = ['./', 'zimba.bin', 'icon-180.png', 'icon-192.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(D.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil((async () => {
   const alt = (await caches.keys()).filter(x => x.startsWith('zimba-privat-') && x !== V); await Promise.all(alt.map(x => caches.delete(x))); await self.clients.claim();

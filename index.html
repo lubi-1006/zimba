@@ -3,26 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Zimba</title>
+<title>Wetter</title>
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#eaf3fb">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Zimba">
-<link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Wetter">
+<link rel="apple-touch-icon" href="icon-180.png?2">
+<link rel="icon" type="image/png" href="icon-192.png?2">
 <script>try{const m=JSON.parse(localStorage.getItem('zimba-licht')),t=Date.now()/1000;if(m?t<m.bis?m.a:t<m.bis+3e4&&!m.a:matchMedia('(prefers-color-scheme:dark)').matches){document.documentElement.dataset.licht='dunkel';document.querySelector('meta[name=theme-color]').content='#3a3149'}}catch(e){}</script>
 <style id="huelle">
-:root{color-scheme:light;background:linear-gradient(#eaf3fb,#e2eef8 330px,#dcebf7 760px) #eaf3fb;min-height:100%}body{margin:0;min-height:100svh;display:grid;place-items:center;color:#15202b;font:17px/1.45 -apple-system,system-ui,sans-serif}
+:root{color-scheme:light;background:linear-gradient(#eaf3fb,#e2eef8 330px,#dcebf7 760px) #eaf3fb;min-height:100%}body{margin:0;min-height:100svh;display:grid;place-items:center;color:#15202b;font:500 17px/1.45 "Avenir Next",Avenir,"Segoe UI",Roboto,system-ui,sans-serif}
 .tor{width:min(340px,calc(100vw - 48px));text-align:center}.tor img{width:96px;height:96px;border-radius:26px;display:block;margin:0 auto 20px}.tor.laedt img{animation:puls 1.6s ease-in-out infinite}@keyframes puls{50%{transform:scale(.94);opacity:.75}}
-.tor h1{font-size:24px;margin:0 0 6px}.tor p{margin:0 0 20px;color:#5a6875}.tor input{box-sizing:border-box;width:100%;height:54px;border:0;border-radius:27px;padding:0 22px;font:inherit;background:rgba(255,255,255,.86);color:inherit}.tor button{width:100%;height:54px;margin-top:10px;border:0;border-radius:27px;background:#0f1720;color:#fff;font:600 17px -apple-system,system-ui,sans-serif}
+.tor h1{font-size:24px;font-weight:600;margin:0 0 6px}.tor p{margin:0 0 20px;color:#5a6875}.tor input{box-sizing:border-box;width:100%;height:54px;border:0;border-radius:27px;padding:0 22px;font:inherit;background:rgba(255,255,255,.86);color:inherit}.tor button{width:100%;height:54px;margin-top:10px;border:0;border-radius:27px;background:#0f1720;color:#fff;font:inherit;font-weight:600}
 [data-licht=dunkel]{color-scheme:dark;background:linear-gradient(#3a3149,#1c2b46 330px,#132238 760px) #3a3149}[data-licht=dunkel] body{color:#eff5fb}[data-licht=dunkel] .tor p{color:#a5b5c7}[data-licht=dunkel] .tor input{background:rgba(66,82,112,.6)}[data-licht=dunkel] .tor button{background:#f2f7fc;color:#101b2a}@media(prefers-reduced-motion:reduce){.tor img{animation:none!important}}
 </style>
 </head>
 <body>
-<div class="tor laedt" id="tor"><img src="icon-180.png" alt=""><h1>Zimba</h1><p role="status">Wird geöffnet</p></div>
+<div class="tor laedt" id="tor"><img src="icon-180.png?2" alt=""><h1>Wetter</h1><p role="status">Wird geöffnet</p></div>
 <script>
 (async () => {
   const tor = document.getElementById('tor'), sagen = t => { tor.querySelector('p').textContent = t; }, lesen = s => (/#k=([\w-]{43})/.exec(s) || /^([\w-]{43})$/.exec(s.trim()) || [])[1];
